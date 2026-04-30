@@ -1,76 +1,112 @@
 # SkillForge AI Roadmap Generator
 
-SkillForge is a full-stack web app that generates personalized learning roadmaps from a user goal, experience level, and learning style. It includes authentication, saved roadmaps, module completion tracking, and AI-provider fallback support.
+SkillForge is a full-stack AI learning planner that turns a user's goal, experience level, and learning style into a personalized roadmap with trackable milestones, direct resources, and progress monitoring.
 
-## Stack
+## Overview
 
-- Frontend: React, Axios, CSS
-- Backend: Java 17, Spring Boot 3, Spring Security, Spring Data JPA
-- Database: MySQL
-- Auth: JWT
-- AI providers: Gemini, OpenRouter, local failsafe fallback
+SkillForge is built for learners who want a structured path instead of random tutorials. The app generates a roadmap, stores it per user, and lets users track completion module by module.
 
-## Features
+## Core Features
 
-- Register and log in with JWT-based auth
-- Generate tailored learning roadmaps
-- Save roadmaps per user
-- Mark modules complete and track progress
-- Automatic provider fallback:
-  - Gemini primary
-  - Additional Gemini keys via `GEMINI_API_KEYS`
+- JWT-based authentication
+- Personalized roadmap generation from user input
+- User-owned saved roadmaps
+- Module completion tracking and progress stats
+- Free and paid learning resources per milestone
+- Provider fallback chain:
+  - Gemini
+  - additional Gemini keys
   - OpenRouter free backup
-  - Local failsafe roadmap generation
-- Resource links normalized before returning to the UI
+  - local failsafe generation
+- Server-side resource URL normalization and repair
+
+## Tech Stack
+
+### Frontend
+
+- React
+- Axios
+- Custom CSS design system
+
+### Backend
+
+- Java 17
+- Spring Boot 3
+- Spring Security
+- Spring Data JPA
+- RestTemplate
+- JJWT
+
+### Database
+
+- MySQL
+
+### AI Layer
+
+- Google Gemini API
+- OpenRouter free fallback
+- Local failsafe roadmap generator
 
 ## Project Structure
 
 ```text
-backend/   Spring Boot API
-frontend/  React client
+backend/   Spring Boot REST API
+frontend/  React application
 ```
 
-## Prerequisites
+## How It Works
+
+1. The user signs up or logs in.
+2. The frontend sends the roadmap goal, level, and learning preference.
+3. The backend tries Gemini first.
+4. If Gemini is unavailable, it rotates through backup providers.
+5. The roadmap is saved to MySQL with user ownership.
+6. The frontend renders the modules and tracks completion progress.
+
+## Setup
+
+### Requirements
 
 - Java 17
 - Node.js 18+
 - MySQL 8+
-- Maven 3.9+ or use the included Windows launcher with local Maven setup
+- Maven 3.9+
 
-## Environment Setup
+### Backend Setup
 
-### Backend
-
-Copy the example file and fill in your local values:
+Copy the local config template:
 
 ```bat
 copy backend\local-dev.cmd.example backend\local-dev.cmd
 ```
 
-Required values:
+Set these values in `backend/local-dev.cmd`:
 
 - `DB_URL`
 - `DB_USERNAME`
 - `DB_PASSWORD`
 - `JWT_SECRET`
 - `GEMINI_API_KEY` or `GEMINI_API_KEYS`
-- `OPENROUTER_API_KEY` if you want cloud fallback
+- `OPENROUTER_API_KEY` if you want the cloud fallback layer
 
-Reference example: [backend/local-dev.cmd.example](backend/local-dev.cmd.example)
+Reference files:
 
-You can also use [backend/.env.example](backend/.env.example) if you prefer environment-variable based setup outside the batch file.
+- [backend/local-dev.cmd.example](backend/local-dev.cmd.example)
+- [backend/.env.example](backend/.env.example)
 
-### Frontend
+### Frontend Setup
 
-Create a `.env` file inside `frontend/` if needed:
+Inside `frontend/.env`:
 
 ```env
 REACT_APP_API_URL=http://localhost:8080
 ```
 
-Reference example: [frontend/.env.example](frontend/.env.example)
+Reference:
 
-## Database Setup
+- [frontend/.env.example](frontend/.env.example)
+
+### Database Setup
 
 Create the database once:
 
@@ -78,29 +114,29 @@ Create the database once:
 CREATE DATABASE skillforge;
 ```
 
-Hibernate is configured with `ddl-auto=update`, so tables are created or updated automatically on first boot.
+Hibernate uses `ddl-auto=update`, so tables are created automatically on first run.
 
-## Running Locally
+### Run the App
 
-### Backend
+#### Start the backend
 
 ```bat
 start-backend.cmd
 ```
 
-### Frontend
+#### Start the frontend
 
 ```bat
 start-frontend.cmd
 ```
 
-Open:
+Then open:
 
 ```text
 http://localhost:3000
 ```
 
-## API Overview
+## Main API Endpoints
 
 - `POST /auth/register`
 - `POST /auth/login`
@@ -110,17 +146,21 @@ http://localhost:3000
 - `PUT /modules/{id}/complete`
 - `GET /progress/{roadmapId}`
 
-## Notes
+## Security Notes
 
-- JWT is stored in `localStorage` under `sf_token`
-- All non-`/auth/**` routes are protected
-- Resource links are normalized and repaired server-side when possible
-- Saved roadmaps belong to the authenticated user only
+- JWT is stored in `localStorage` as `sf_token`
+- All non-`/auth/**` endpoints are protected
+- Roadmaps and modules are validated against the logged-in user
 
-## Repository Safety
+## Repository Notes
 
-This repository is intended to be public-safe:
+- Keep secrets in `backend/local-dev.cmd`
+- Do not commit real API keys
+- Build output, local logs, and local tools are ignored through `.gitignore`
 
-- local secrets should stay in `backend/local-dev.cmd`
-- `node_modules`, build output, logs, and local tool folders are ignored
-- do not commit real API keys or database passwords
+## Future Improvements
+
+- Verified resource discovery from trusted domains
+- Better provider quality scoring
+- Roadmap editing and sharing
+- Deployment-ready environment setup
